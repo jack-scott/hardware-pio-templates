@@ -1,0 +1,36 @@
+[workspace]
+name = "hardware-pio-templates"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = ">=3.9"
+
+[pypi-dependencies]
+platformio = ">=6.0"
+pyserial = ">=3.5"
+
+[tasks]
+# Compile all board environments (validates all configs)
+build = "pio run"
+
+# Compile individual boards
+build-ttgo-t-camera-plus     = "pio run -e ttgo-t-camera-plus"
+build-dfrobot-beetle-esp32c3 = "pio run -e dfrobot-beetle-esp32c3"
+build-ttgo-t-energy-esp32s3  = "pio run -e ttgo-t-energy-esp32s3"
+build-seeed-xiao-esp32s3     = "pio run -e seeed-xiao-esp32s3"
+build-seeed-xiao-esp32c3     = "pio run -e seeed-xiao-esp32c3"
+build-esp32dev-epaper-2in13        = "pio run -e esp32dev-epaper-2in13"
+build-lilygo-t5-epaper-2in13-gray  = "pio run -e lilygo-t5-epaper-2in13-gray"
+
+# Native tests
+test = "pio test -e native"
+
+# Flash and monitor (defaults to ttgo-t-camera-plus — change -e flag as needed)
+flash   = "pio run -e ttgo-t-camera-plus --target upload"
+monitor = "pio device monitor -e ttgo-t-camera-plus"
+
+# Flash, query, and verify the connected board
+verify              = "python tools/verify_board.py"
+verify-no-flash     = "python tools/verify_board.py --no-flash"
+verify-manual-boot  = "python tools/verify_board.py --manual-boot"
