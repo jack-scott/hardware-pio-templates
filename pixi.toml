@@ -16,6 +16,7 @@ build = "pio run"
 
 # Compile individual boards
 build-ttgo-t-camera-plus     = "pio run -e ttgo-t-camera-plus"
+upload-ttgo-t-camera-plus    = "pio run -e ttgo-t-camera-plus --target upload"
 build-dfrobot-beetle-esp32c3 = "pio run -e dfrobot-beetle-esp32c3"
 build-ttgo-t-energy-esp32s3  = "pio run -e ttgo-t-energy-esp32s3"
 build-seeed-xiao-esp32s3     = "pio run -e seeed-xiao-esp32s3"

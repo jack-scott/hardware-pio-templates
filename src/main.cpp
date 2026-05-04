@@ -6,6 +6,7 @@
 #define DISP_OLED_SSD1306       1
 #define DISP_EPAPER_GxEPD2      2
 #define DISP_EPAPER_GDEW0213T5  3
+#define DISP_TFT_ST7789         4
 
 // ─── Display includes & globals ───────────────────────────────────────────────
 #if HAS_DISPLAY == DISP_OLED_SSD1306
@@ -14,6 +15,14 @@
   #define OLED_W 128
   #define OLED_H  64
   static Adafruit_SSD1306 display(OLED_W, OLED_H, &Wire, -1);
+  static bool displayOk = false;
+
+#elif HAS_DISPLAY == DISP_TFT_ST7789
+  #include <SPI.h>
+  #include <Adafruit_GFX.h>
+  #include <Adafruit_ST7789.h>
+  static SPIClass tft_spi(VSPI);
+  static Adafruit_ST7789 display(&tft_spi, TFT_CS, TFT_DC, /*RST=*/-1);
   static bool displayOk = false;
 
 #elif HAS_DISPLAY == DISP_EPAPER_GxEPD2
@@ -124,6 +133,8 @@ static void printDiagnostics() {
 
 #if HAS_DISPLAY == DISP_OLED_SSD1306
     Serial.printf("display:    SSD1306 OLED %s\n", displayOk ? "OK" : "FAILED");
+#elif HAS_DISPLAY == DISP_TFT_ST7789
+    Serial.printf("display:    ST7789 TFT %dx%d %s\n", TFT_W, TFT_H, displayOk ? "OK" : "FAILED");
 #elif HAS_DISPLAY == DISP_EPAPER_GxEPD2
     Serial.printf("display:    GxEPD2 BW epaper %s\n", displayOk ? "OK" : "FAILED");
 #elif HAS_DISPLAY == DISP_EPAPER_GDEW0213T5
@@ -136,7 +147,34 @@ static void printDiagnostics() {
 }
 
 // ─── Display init functions ───────────────────────────────────────────────────
-#if HAS_DISPLAY == DISP_OLED_SSD1306
+#if HAS_DISPLAY == DISP_TFT_ST7789
+static void initDisplay() {
+    Serial.printf("Display: initialising ST7789 TFT %dx%d "
+                  "(MOSI=%d SCLK=%d CS=%d DC=%d BL=%d)...\n",
+                  TFT_W, TFT_H, TFT_MOSI, TFT_SCLK, TFT_CS, TFT_DC, TFT_BL);
+    tft_spi.begin(TFT_SCLK, /*MISO=*/-1, TFT_MOSI, TFT_CS);
+    display.init(TFT_W, TFT_H);
+    display.setSPISpeed(40000000);
+    display.setRotation(2);
+    pinMode(TFT_BL, OUTPUT);
+    digitalWrite(TFT_BL, HIGH);
+    display.fillScreen(ST77XX_BLACK);
+    display.setTextSize(2);
+    display.setTextColor(ST77XX_WHITE);
+    display.setCursor(10, 10);
+    display.printf("Board:\n%s\n", BOARD_NAME);
+#if defined(ESP32) || defined(ESP_PLATFORM)
+    display.printf("Chip:\n%s\n", ESP.getChipModel());
+  #if defined(BOARD_HAS_PSRAM)
+    display.printf("PSRAM:\n%d KB\n", ESP.getPsramSize() / 1024);
+  #endif
+#endif
+    display.println("Diag OK");
+    displayOk = true;
+    Serial.println("Display: ST7789 init OK");
+}
+
+#elif HAS_DISPLAY == DISP_OLED_SSD1306
 static void initDisplay() {
     Serial.printf("Display: initialising SSD1306 OLED (SDA=%d SCL=%d)...\n",
                   OLED_SDA, OLED_SCL);
